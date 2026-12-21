@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Official Agent Skill for Dodo Payments: one dodo-payments skill covering checkout, subscriptions, webhooks, usage and credit billing, license keys, and more.",
-    "version": "3.0.0"
+    "version": "3.1.0"
   },
   "plugins": [
     {

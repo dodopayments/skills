@@ -13,3 +13,18 @@ updates:
     labels:
       - "dependencies"
     open-pull-requests-limit: 5
+
+  # The SDK and adapters the examples are type-checked against. The Dodo
+  # packages move together, so they arrive as one PR.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      dodo:
+        patterns:
+          - "dodopayments*"
+          - "@dodopayments/*"
+    labels:
+      - "dependencies"
+    open-pull-requests-limit: 10
