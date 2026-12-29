@@ -28,7 +28,7 @@
         "@dodopayments/tanstack": "^0.3.0",
         "dodopayments": "^2.68.0",
         "dodopayments-checkout": "^2.3.0",
-        "hono": "^4.13.27",
+        "hono": "^5.0.6",
         "standardwebhooks": "^1.4.2",
         "typescript": "^5.6.0"
     },
