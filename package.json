@@ -30,7 +30,7 @@
         "dodopayments-checkout": "^2.3.0",
         "hono": "^5.0.6",
         "standardwebhooks": "^1.4.2",
-        "typescript": "^5.6.0"
+        "typescript": "^7.1.2"
     },
     "license": "MIT",
     "repository": {
