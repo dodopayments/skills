@@ -47,8 +47,11 @@ This is the direct, client-side version. The license endpoints are public, so th
 // src/license.ts
 import DodoPayments from 'dodopayments';
 
-// Always set environment: without it the SDK reads its base URL from DODO_PAYMENTS_BASE_URL.
-const client = new DodoPayments({ bearerToken: 'public', environment: 'test_mode' }); // 'live_mode' in production
+const client = new DodoPayments({
+  bearerToken: 'public',
+  environment: 'test_mode', // 'live_mode' in production
+  baseURL: null, // ignore DODO_PAYMENTS_BASE_URL, which the customer controls
+});
 
 const PRODUCT_IDS = ['pdt_abc123']; // every product that unlocks this app
 
