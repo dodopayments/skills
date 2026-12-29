@@ -429,7 +429,7 @@ function main() {
     // stops tsc before it checks anything, which would read as a clean run.
     const setupErrors = out
         .split('\n')
-        .filter((line) => /^error TS\d+:|(?:tsconfig\.json|globals\.d\.ts)\(\d+,\d+\):\s+error\s/.test(line));
+        .filter((line) => /^(?:error TS\d+:|.*(?:tsconfig\.json|globals\.d\.ts)\(\d+,\d+\): error )/.test(line));
     if (setupErrors.length) {
         console.error(`FATAL: tsc did not check the examples.\n${[...new Set(setupErrors)].join('\n')}`);
         rmSync(WORK, { recursive: true, force: true });
