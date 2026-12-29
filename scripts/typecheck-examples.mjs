@@ -65,6 +65,22 @@ const SKIP_COMMENT = /<!--\s*typecheck:\s*skip\s*-->/i;
  */
 const PREAMBLE_SDK_VALUE_IMPORT = `import DodoPayments from 'dodopayments';\n`;
 
+/**
+ * Astro and Vite expose env through `import.meta.env`, typed as string.
+ * DECLARE it rather than suppressing the resulting TS2339: an unknown property
+ * makes the whole expression `any`, which silently disables checking on
+ * everything downstream - the same failure mode as an unresolved import, and
+ * how unnarrowed `environment` survived in the Astro examples.
+ * One shared file: TypeScript 7 rejects the same index signature declared once per example.
+ */
+const GLOBALS_DTS = `interface ImportMetaEnv {
+    readonly [key: string]: string;
+}
+interface ImportMeta {
+    readonly env: ImportMetaEnv;
+}
+`;
+
 const PREAMBLE = `
 /* eslint-disable */
 // Type-only alias so \`client\` stays typed even when the block binds its own
@@ -126,20 +142,6 @@ declare function getUser(...args: any[]): any;
 declare function requireUser(...args: any[]): any;
 declare function lookupProductId(...args: any[]): any;
 declare function planToProductId(...args: any[]): any;
-
-// Astro and Vite expose env through \`import.meta.env\`, typed as string.
-// DECLARE it rather than suppressing the resulting TS2339: an unknown property
-// makes the whole expression \`any\`, which silently disables checking on
-// everything downstream - the same failure mode as an unresolved import, and
-// how unnarrowed \`environment\` survived in the Astro examples.
-declare global {
-    interface ImportMetaEnv {
-        readonly [key: string]: string;
-    }
-    interface ImportMeta {
-        readonly env: ImportMetaEnv;
-    }
-}
 `;
 
 /**
@@ -319,6 +321,7 @@ function main() {
         }
     }
 
+    writeFileSync(join(WORK, 'globals.d.ts'), GLOBALS_DTS);
     writeFileSync(
         join(WORK, 'tsconfig.json'),
         JSON.stringify(
@@ -334,7 +337,6 @@ function main() {
                     noEmit: true,
                     allowJs: false,
                     esModuleInterop: true,
-                    baseUrl: '.',
                     paths: { '*': ['../node_modules/*'] },
                     types: [],
                 },
@@ -421,6 +423,17 @@ function main() {
         if (diags.some((d) => d.file === entry.file && d.line === entry.line && d.code === code)) continue;
 
         diags.push(entry);
+    }
+
+    // An error outside the examples (a removed compiler option, for example)
+    // stops tsc before it checks anything, which would read as a clean run.
+    const setupErrors = out
+        .split('\n')
+        .filter((line) => /^error TS\d+:|(?:tsconfig\.json|globals\.d\.ts)\(\d+,\d+\):\s+error\s/.test(line));
+    if (setupErrors.length) {
+        console.error(`FATAL: tsc did not check the examples.\n${[...new Set(setupErrors)].join('\n')}`);
+        rmSync(WORK, { recursive: true, force: true });
+        process.exit(2);
     }
 
     if (sdkResolutionFailed) {
