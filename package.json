@@ -1,7 +1,7 @@
 {
     "name": "@dodopayments/skills",
     "private": true,
-    "version": "3.1.1",
+    "version": "3.1.2",
     "description": "Official Dodo Payments agent skill. Tooling only - the skill itself is dodo-payments/dodo-payments/SKILL.md and its references/.",
     "type": "module",
     "scripts": {
