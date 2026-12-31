@@ -21,6 +21,10 @@ updates:
     schedule:
       interval: "weekly"
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       dodo:
         patterns:
           - "dodopayments*"
