@@ -74,7 +74,7 @@ Send an unsigned sample payload without signing in:
 dodo wh trigger payment.success http://localhost:3000/webhook
 ```
 
-Trigger names differ from payload `type`: `payment.success` sends `payment.succeeded`, `refund.success` sends `refund.succeeded`, `licence.created` sends `license_key.created`. Switch on the payload `type`. These payloads are unsigned, so only a local test handler may read them with `unsafeUnwrap()`. `subscription.past_due` and `subscription.unpaused` cannot be triggered.
+Trigger names differ from payload `type`: `payment.success` sends `payment.succeeded`, `refund.success` sends `refund.succeeded`, `licence.created` sends `license_key.created`. Switch on the payload `type`. These payloads are unsigned, so only a local test handler may read them with `unsafeUnwrap()`. The command does not send `subscription.past_due`, `subscription.unpaused`, `subscription.upcoming_resume`, `subscription.reactivated`, `subscription.payment_method_inactive`, `credit.auto_top_up.*`, `invoice.*`, `checkout_session.*`, `customer.*`, `product.*` or `discount.*`.
 
 To register a public HTTPS URL in the dashboard instead, run a tunnel such as `ngrok http 3000`.
 

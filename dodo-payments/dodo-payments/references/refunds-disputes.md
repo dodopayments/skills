@@ -62,16 +62,36 @@ License keys from a refunded one-time payment are disabled by Dodo; see [license
 
 ## Disputes
 
-Customers open disputes through their card network. You can only read them, and you submit evidence in the dashboard (there is no evidence API) within 10 days of the dispute opening.
+Customers open disputes through their card network. Answer before `respond_by` (10 days after the dispute opens), in the dashboard or through the API. With no answer by then, the dispute closes and the money goes back to the customer.
 
 ```typescript
 const dispute = await client.disputes.retrieve('dis_abc123');
-console.log(dispute.dispute_status, dispute.amount, dispute.customer.customer_id);
+console.log(dispute.dispute_status, dispute.respond_by, dispute.amount, dispute.customer.customer_id);
 
-for await (const item of client.disputes.list()) {
-  console.log(item.dispute_id, item.dispute_status);
+// Open disputes, nearest deadline first.
+for await (const item of client.disputes.list({ dispute_status: 'dispute_opened', sort_by: 'respond_by', sort_order: 'asc' })) {
+  console.log(item.dispute_id, item.respond_by);
 }
 ```
+
+To challenge, upload each file, then send the evidence. **A challenge and an accept cannot be undone**, and the API takes a challenge with no evidence, so show the user the full request and wait for a yes:
+
+```typescript
+import { readFile } from 'node:fs/promises';
+
+// PDF, JPG, PNG or ZIP, up to 5 MB, 10 files at most. Each upload URL works for 60 seconds: do one file at a time.
+const upload = await client.disputes.evidenceFiles.create('dis_abc123');
+const response = await fetch(upload.upload_url, { method: 'PUT', body: await readFile('access-log.pdf') });
+if (!response.ok) throw new Error(`Evidence upload failed: ${response.status}`);
+
+await client.disputes.challenge('dis_abc123', {
+  reason_to_win: 'The customer used the product after the charge.',
+  product_type: 'Digital product or service',
+  files: [{ file_id: upload.file_id, file_name: 'access-log.pdf', evidence_type: 'access_activity_log' }],
+});
+```
+
+`client.disputes.accept('dis_abc123')` gives the money back to the customer instead. A draft saved in the dashboard becomes part of the challenge: fields you leave out keep the draft value, and a `files` list replaces the draft files. `client.disputes.evidences.list('dis_abc123')` shows what was sent.
 
 ## Dispute webhooks
 
@@ -108,3 +128,4 @@ export async function handleDisputeWebhook(event: DodoPayments.UnwrapWebhookEven
 - Restoring access on `dispute.accepted`, `dispute.lost` or `dispute.expired`.
 - Reading `customer` from a dispute webhook payload; it is not there.
 - Retrying a failed refund call without checking existing refunds first.
+- Challenging or accepting a dispute without the user's yes. Neither can be undone.

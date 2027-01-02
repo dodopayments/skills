@@ -66,10 +66,11 @@ Production handlers also deduplicate on `webhook-id` and process durably: see [r
 | Base URL | `https://test.dodopayments.com` | `https://live.dodopayments.com` |
 | API key prefix | `dodo_test_` | `dodo_live_` |
 
-- Install `dodopayments` (npm, pip) or `github.com/dodopayments/dodopayments-go`. PHP, Ruby, Java and Kotlin SDKs exist too; use the MCP `search` tool for their setup.
+- Install `dodopayments` from npm (Node.js 22+), PyPI (Python 3.11+), RubyGems (Ruby 3.3+) or crates.io (Rust 1.85+); `github.com/dodopayments/dodopayments-go` (Go 1.22+); `dodopayments/client` from Packagist (PHP 8.3+); or `DodoPayments.Client` from NuGet (.NET Standard 2.0+). New versions of the Java and Kotlin SDKs (Java 8+) are on JitPack only, not Maven Central. Use the MCP `search` tool for their setup.
 - Read the key from `DODO_PAYMENTS_API_KEY` and the webhook secret from `DODO_PAYMENTS_WEBHOOK_KEY`.
 - Narrow `environment` from an env var and default to `test_mode`, as above, so a missing variable never selects live mode. Keys, products, customers and webhooks never cross between modes.
 - Amounts are integers in the smallest currency unit: USD 10.00 is `1000`.
+- An API error is a `DodoPayments.APIError` with `status` and, when the API sent one, `code` (for example `PREVIOUS_PAYMENT_PENDING`). Branch on `code`, not on the message text.
 - The SDK retries connection errors, 408, 409, 429 and 5xx twice. `for await` over a list method walks every page.
 
 ## Safety rules that must never be broken

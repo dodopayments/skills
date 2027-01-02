@@ -51,12 +51,14 @@ A trialing subscription is `active` from the start; the first charge happens whe
 | `subscription.past_due` | Keep access, ask for payment before `past_due_ends_at` |
 | `subscription.on_hold` | Remove access, ask the customer to update the payment method |
 | `subscription.paused` / `subscription.unpaused` | Remove / restore access |
+| `subscription.upcoming_resume` | A paused subscription resumes soon, on `resumes_at`. Keep access off until `subscription.unpaused` |
 | `subscription.update_payment_method` | Sync the payment method |
 | `subscription.cancelled` | If `cancel_at_next_billing_date`, revoke at `next_billing_date`; otherwise revoke now |
+| `subscription.reactivated` | The scheduled cancellation was removed. Cancel the revocation you scheduled |
 | `subscription.failed` | Tell the customer the subscription could not start |
 | `subscription.expired` | Revoke access |
 
-Verify and deduplicate as in [webhooks.md](webhooks.md). Webhooks can arrive out of order, so for pause and resume re-read the subscription and apply its current status:
+Verify and deduplicate as in [webhooks.md](webhooks.md). Webhooks can arrive out of order, so for pause, resume, cancel and reactivate re-read the subscription and apply its current state:
 
 ```typescript
 import DodoPayments from 'dodopayments';
@@ -77,12 +79,17 @@ export async function handleSubscriptionWebhook(event: DodoPayments.UnwrapWebhoo
       break;
     }
     case 'subscription.cancelled':
-      if (event.data.cancel_at_next_billing_date) {
-        await scheduleRevocation(event.data.subscription_id, new Date(event.data.next_billing_date));
+    case 'subscription.reactivated': {
+      const current = await client.subscriptions.retrieve(event.data.subscription_id);
+      if (current.cancel_at_next_billing_date) {
+        await scheduleRevocation(current.subscription_id, new Date(current.next_billing_date));
+      } else if (current.status === 'cancelled') {
+        await revokeAccess(current.subscription_id);
       } else {
-        await revokeAccess(event.data.subscription_id);
+        await cancelScheduledRevocation(current.subscription_id); // reactivated
       }
       break;
+    }
     case 'subscription.on_hold':
     case 'subscription.expired':
       await revokeAccess(event.data.subscription_id);
