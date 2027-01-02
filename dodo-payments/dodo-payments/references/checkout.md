@@ -8,7 +8,7 @@
 - [Response and return URL](#response-and-return-url)
 - [Overlay and inline checkout](#overlay-and-inline-checkout)
 - [Static payment links](#static-payment-links)
-- [Retrieve and preview](#retrieve-and-preview)
+- [Retrieve, preview and expire](#retrieve-preview-and-expire)
 - [Common mistakes](#common-mistakes)
 
 ## Default: hosted checkout session
@@ -104,12 +104,12 @@ const session = await client.checkoutSessions.create({
 });
 ```
 
-- A checkout session is single-use and expires after 24 hours. Create a new one for each attempt.
+- A checkout session is single-use and expires after 24 hours. Create a new one for each attempt. `session_expires_in_minutes` (15 to 1440) shortens that; leave it out with `confirm: true`.
 - With `confirm: true` the session is finalised at once and expires after 15 minutes. Use it only when you already have every customer field.
 - `customer: { email }` attaches the session to an existing customer with that email. `feature_flags.always_create_new_customer: true` forces a new one; leave it off.
 - `product_collection_id` sells a product collection; pass `product_cart: []` with it ([products.md](products.md)).
 - Mandate-only subscriptions for on-demand charging use `subscription_data.on_demand` ([subscriptions.md](subscriptions.md)).
-- Other top-level fields: `allowed_payment_method_types`, `cancel_url`, `minimal_address`, `payment_method_id` (with `confirm: true`), `short_link`, `show_saved_payment_methods`, `force_3ds` (boolean; overrides your default 3DS behaviour for this session) and `mandate_min_amount_inr_paise`. The framework adapters accept the same body ([framework-adapters.md](framework-adapters.md#checkout-options)).
+- Other top-level fields: `allowed_payment_method_types`, `cancel_url`, `minimal_address`, `payment_method_id` (with `confirm: true`), `short_link`, `show_saved_payment_methods`, `force_3ds` (boolean; overrides your default 3DS behaviour for this session) and `mandate_min_amount_inr_paise`. The framework adapters accept the same body, except `session_expires_in_minutes` ([framework-adapters.md](framework-adapters.md#checkout-options)).
 
 ## Response and return URL
 
@@ -169,7 +169,7 @@ https://checkout.dodopayments.com/buy/pdt_example?quantity=1&email=customer@exam
 
 Test-mode products live on `https://test.checkout.dodopayments.com/buy/{product_id}`. Other query parameters: `fullName`, `firstName`, `lastName`, `country`, `city`, `state`, `zipCode`, `addressLine`, `paymentCurrency`, and `metadata_<key>`.
 
-## Retrieve and preview
+## Retrieve, preview and expire
 
 ```typescript
 const status = await client.checkoutSessions.retrieve('cks_session_id');
@@ -180,7 +180,12 @@ const preview = await client.checkoutSessions.preview({
   billing_currency: 'EUR',
 });
 console.log(preview.current_breakup.total_amount);
+
+// Close an open session, for example after the customer cancels the order in your app.
+await client.checkoutSessions.expire('cks_session_id');
 ```
+
+`expire` works only before the session has a payment; after that it fails with 409 and the code `CHECKOUT_SESSION_NOT_OPEN`. A payment that started earlier can still succeed after a session expires, so always act on `payment.succeeded`.
 
 ## Common mistakes
 

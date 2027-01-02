@@ -107,7 +107,7 @@ export async function reconcileAbandonedSession() {
 
 ```yaml
 dependencies:
-  dodopayments_checkout: ^1.0.2
+  dodopayments_checkout: ^1.2.0
   app_links: ^7.2.2 # receives the checkout return URL
 ```
 
@@ -146,7 +146,7 @@ Future<void> buy(Uri checkoutUrl) async {
 }
 ```
 
-Android: in `android/app/build.gradle.kts` set `minSdk = 23` and `manifestPlaceholders["dodoCallbackScheme"] = "myapp"`; the package adds the intent filter. Remove an empty `android:taskAffinity=""` from `MainActivity`. iOS: add `myapp` under `CFBundleURLTypes` in `ios/Runner/Info.plist`.
+Android: in `android/app/build.gradle.kts` set `minSdk = 23` and `manifestPlaceholders["dodoCallbackScheme"] = "myapp"`; the package adds the intent filter. Keep the `android:taskAffinity=""` that `flutter create` puts on `MainActivity`; versions before 1.2.0 lost the result with it. iOS: add `myapp` under `CFBundleURLTypes` in `ios/Runner/Info.plist`.
 
 ## iOS
 
@@ -174,9 +174,22 @@ Abandoned sessions: `DodoCheckout.getAbandonedSession()` and `DodoCheckout.clear
 
 ## Android
 
+JitPack serves the SDK. Maven Central has only versions up to 1.1.0.
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
+```
+
 ```kotlin
 // app/build.gradle.kts
-dependencies { implementation("com.dodopayments.api:checkout-android:1.1.0") }
+dependencies { implementation("com.github.dodopayments:dodopayments-mobile-sdk:kotlin-v1.1.3") }
 android { defaultConfig { manifestPlaceholders["dodoCallbackScheme"] = "myapp" } } // the SDK adds the intent filter
 ```
 

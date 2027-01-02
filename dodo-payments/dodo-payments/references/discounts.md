@@ -53,12 +53,21 @@ const restricted = await client.discounts.create({
 });
 ```
 
-For specific customers, create with `customer_eligibility: 'specific'` and attach customers. The SDK has no named method for that endpoint, so use the client's generic request, which keeps auth and base URL:
+For specific customers, create the discount with `customer_eligibility: 'specific'` and attach the customers (1 to 1000 in one call). One unknown ID rejects the whole call with 422:
 
 ```typescript
-await client.post(`/discounts/${restricted.discount_id}/customers`, {
-  body: { customer_ids: ['cus_vip_001', 'cus_vip_002'] },
+const vip = await client.discounts.create({
+  type: 'percentage',
+  amount: 2500,
+  code: 'VIP25',
+  customer_eligibility: 'specific',
 });
+await client.discounts.customers.attach(vip.discount_id, { customer_ids: ['cus_vip_001', 'cus_vip_002'] });
+
+for await (const customer of client.discounts.customers.list(vip.discount_id)) {
+  console.log(customer.customer_id);
+}
+await client.discounts.customers.detach('cus_vip_002', { discount_id: vip.discount_id });
 ```
 
 ## Apply codes at checkout

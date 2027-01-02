@@ -42,7 +42,7 @@ const JSON_OUT = process.argv.includes('--json');
  * with the version quoted in the skills themselves.
  */
 const SDK_MODULE = 'github.com/dodopayments/dodopayments-go';
-const SDK_VERSION = 'v1.110.0';
+const SDK_VERSION = 'v1.134.0';
 
 /** Fences we attempt to compile. */
 const GO_LANGS = new Set(['go']);

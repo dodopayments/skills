@@ -1,7 +1,7 @@
 {
     "name": "@dodopayments/skills",
     "private": true,
-    "version": "3.1.2",
+    "version": "3.2.0",
     "description": "Official Dodo Payments agent skill. Tooling only - the skill itself is dodo-payments/dodo-payments/SKILL.md and its references/.",
     "type": "module",
     "scripts": {
@@ -26,7 +26,7 @@
         "@dodopayments/remix": "^0.3.0",
         "@dodopayments/sveltekit": "^0.4.0",
         "@dodopayments/tanstack": "^0.3.0",
-        "dodopayments": "^2.68.0",
+        "dodopayments": "^2.74.0",
         "dodopayments-checkout": "^2.3.0",
         "hono": "^5.0.6",
         "standardwebhooks": "^1.4.2",

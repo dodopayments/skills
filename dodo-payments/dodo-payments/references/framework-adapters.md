@@ -49,13 +49,13 @@ Every adapter except Convex also exports `CustomerPortal` and `Webhooks` (Nuxt: 
 
 The `Checkout` config takes `bearerToken`, `environment`, `returnUrl` and `type` (`"session"`, `"static"` or `"dynamic"`).
 
-With `type: "session"`, POST the same fields as `client.checkoutSessions.create` ([checkout.md](checkout.md#checkout-session-options)): `product_cart` (required), `customer`, `billing_address`, `billing_currency`, `allowed_payment_method_types`, `cancel_url`, `confirm`, `custom_fields`, `customer_business_name`, `customization`, `discount_codes`, `feature_flags`, `force_3ds`, `mandate_min_amount_inr_paise`, `metadata`, `minimal_address`, `payment_method_id`, `product_collection_id`, `return_url`, `short_link`, `show_saved_payment_methods`, `subscription_data` and `tax_id`. `return_url` falls back to the config's `returnUrl`. Use `discount_codes` (up to 20) or the legacy `discount_code`, never both.
+With `type: "session"`, POST the same fields as `client.checkoutSessions.create` ([checkout.md](checkout.md#checkout-session-options)): `product_cart` (required), `customer`, `billing_address`, `billing_currency`, `allowed_payment_method_types`, `cancel_url`, `confirm`, `custom_fields`, `customer_business_name`, `customization`, `discount_codes`, `feature_flags`, `force_3ds`, `mandate_min_amount_inr_paise`, `metadata`, `minimal_address`, `payment_method_id`, `product_collection_id`, `return_url`, `short_link`, `show_saved_payment_methods`, `subscription_data` and `tax_id`. `return_url` falls back to the config's `returnUrl`. The adapters drop `session_expires_in_minutes` without an error; create the session with the SDK when you need it. Use `discount_codes` (up to 20) or the legacy `discount_code`, never both.
 
 Static checkout (GET) reads these query parameters: `productId` (required), `quantity`, `fullName`, `firstName`, `lastName`, `email`, `country`, `addressLine`, `city`, `state`, `zipCode`, `disableFullName`, `disableFirstName`, `disableLastName`, `disableEmail`, `disableCountry`, `disableAddressLine`, `disableCity`, `disableState`, `disableZipCode`, `paymentCurrency`, `showCurrencySelector`, `paymentAmount`, `showDiscounts`, and `metadata_<key>`.
 
 ## Webhook event handlers
 
-`Webhooks` takes `webhookKey`, an optional `onPayload` for every event, and one optional handler per event type. Each handler receives the typed payload for its event. The Better Auth `webhooks` plugin takes the same config. Convex's `createDodoWebhookHandler` takes the same handlers without `webhookKey`, and each one gets the Convex action `ctx` as its first argument.
+`Webhooks` takes `webhookKey`, an optional `onPayload` for every event, and one optional handler for each event type in the table. Each handler receives the typed payload for its event. The Better Auth `webhooks` plugin takes the same config. Convex's `createDodoWebhookHandler` takes the same handlers without `webhookKey`, and each one gets the Convex action `ctx` as its first argument.
 
 | Family | Handlers |
 |---|---|
@@ -72,6 +72,8 @@ Static checkout (GET) reads these query parameters: `productId` (required), `qua
 | Payout | `onPayoutCreated`, `onPayoutOnHold`, `onPayoutInProgress`, `onPayoutFailed`, `onPayoutSuccess` |
 
 The handler name is `on` plus the event type in PascalCase: `subscription.plan_changed` → `onSubscriptionPlanChanged`, `credit.auto_top_up.succeeded` → `onCreditAutoTopUpSucceeded`.
+
+These types have no handler of their own yet and reach only `onPayload`, where you switch on `payload.type`: `checkout_session.created`, `checkout_session.updated`, `checkout_session.expired`, `customer.*`, `product.*`, `discount.*`, `subscription.reactivated` and `subscription.upcoming_resume`.
 
 ## Environment variables
 
